@@ -11,6 +11,7 @@
 
 #include <numkit/value/error.hpp>
 #include <numkit/value/value.hpp>
+#include <numkit/value/coercions.hpp>
 
 namespace numkit::crypto::detail {
 
@@ -30,7 +31,7 @@ inline void extractBytes(const Value &val, const char *caller, const char *argNa
     const ValueType vt = val.type();
     if (vt == ValueType::UINT8) {
         const keel::usize n = val.numel();
-        const keel::u8 *src = val.uint8Data();
+        const keel::u8 *src = val.data<keel::u8>();
         out.reserve(n);
         for (keel::usize i = 0u; i < n; ++i)
             out.push_back(src[i]);
@@ -38,7 +39,7 @@ inline void extractBytes(const Value &val, const char *caller, const char *argNa
     }
     if (vt == ValueType::INT8) {
         const keel::usize n = val.numel();
-        const keel::i8 *src = val.int8Data();
+        const keel::i8 *src = val.data<keel::i8>();
         out.reserve(n);
         for (keel::usize i = 0u; i < n; ++i)
             out.push_back(keel::as<keel::u8>(src[i]));
@@ -54,7 +55,7 @@ inline void extractBytes(const Value &val, const char *caller, const char *argNa
     if (val.isNumeric() && !val.isComplex()) {
         const keel::usize n = val.numel();
         keel::ArenaTemp scratch = keel::get_scratch();
-        const auto dv = val.viewDouble(scratch);
+        const auto dv = coerce::viewDouble(val, scratch);
         out.reserve(n);
         for (keel::usize i = 0u; i < n; ++i) {
             const keel::f64 x = dv[i];
@@ -119,7 +120,7 @@ inline Value formatBytesOut(keel::ByteRef bytes, DigestFormat fmt, keel::Allocat
     }
     Value out = Value::matrixUninit(1u, bytes.size(), ValueType::UINT8, alloc);
     if (!bytes.empty())
-        keel::mem_copy(out.uint8DataMut(), bytes.data(), bytes.size());
+        keel::mem_copy(out.dataMut<keel::u8>(), bytes.data(), bytes.size());
     return out;
 }
 

@@ -5,6 +5,8 @@
 #include "crypto_internal.hpp"
 
 #include <numkit/crypto.hpp>
+#include <keel/arena.h>
+#include <keel/array.h>
 
 namespace numkit::crypto {
 

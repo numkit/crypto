@@ -5,6 +5,8 @@
 #include "crypto_internal.hpp"
 
 #include <numkit/crypto.hpp>
+#include <keel/arena.h>
+#include <keel/array.h>
 
 namespace numkit::crypto {
 
@@ -191,7 +193,7 @@ Value hex2bytes(const Value &hexVal, keel::Allocator *mr)
     }
     Value out = Value::matrixUninit(1u, decoded->size(), ValueType::UINT8, alloc);
     if (!decoded->empty())
-        keel::mem_copy(out.uint8DataMut(), decoded->data(), decoded->size());
+        keel::mem_copy(out.dataMut<keel::u8>(), decoded->data(), decoded->size());
     return out;
 }
 
@@ -201,7 +203,7 @@ Value cryptoRandomBytes(keel::usize count, keel::Allocator *mr)
     Value out = Value::matrixUninit(1u, count, ValueType::UINT8, alloc);
     if (count > 0u) {
         const keel::Error err = keel::crypto::random_bytes(
-            keel::MutByteRef(out.uint8DataMut(), count));
+            keel::MutByteRef(out.dataMut<keel::u8>(), count));
         if (err.is_err()) {
             throw Error("crypto_random_bytes: OS CSPRNG failed",
                         0, 0, "crypto_random_bytes", "", "nk:crypto:rngFailed");

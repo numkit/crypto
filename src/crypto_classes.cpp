@@ -7,6 +7,8 @@
 #include <numkit/sys/plugin.hpp>
 #include <numkit/value/argcheck.hpp>
 #include <numkit/value/object.hpp>
+#include <keel/arena.h>
+#include <keel/array.h>
 
 namespace numkit::crypto::detail {
 

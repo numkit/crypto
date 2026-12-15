@@ -15,8 +15,8 @@ TEST(CryptoModuleTest, FormatUint8AndHexRoundTrip)
     EXPECT_EQ(raw.type(), numkit::ValueType::UINT8);
     EXPECT_EQ(raw.dims().rows(), 1u);
     EXPECT_EQ(raw.dims().cols(), 32u);
-    EXPECT_EQ(raw.uint8Data()[0], 0xba);
-    EXPECT_EQ(raw.uint8Data()[31], 0xad);
+    EXPECT_EQ(raw.data<keel::u8>()[0], 0xba);
+    EXPECT_EQ(raw.data<keel::u8>()[31], 0xad);
 
     const numkit::Value hex = numkit::crypto::bytes2hex(raw, mr);
     EXPECT_EQ(hex.toString(),
