@@ -44,7 +44,7 @@ struct HmacPayload final : NativePayload {
 template <class PayloadT>
 PayloadT &requireNative(Value &self, const char *clsName, const char *method)
 {
-    if (auto *st = self.objectStateMut(); st && st->native
+    if (auto *st = numkit::objects::stateMut(self); st && st->native
         && st->native->concreteClassName() == clsName) {
         return *static_cast<PayloadT *>(st->native.get());
     }
@@ -55,7 +55,7 @@ PayloadT &requireNative(Value &self, const char *clsName, const char *method)
 template <class PayloadT>
 const PayloadT &requireNativeConst(const Value &self, const char *clsName, const char *method)
 {
-    if (const auto *st = self.objectStateConst(); st && st->native
+    if (const auto *st = numkit::objects::stateConst(self); st && st->native
         && st->native->concreteClassName() == clsName) {
         return *static_cast<const PayloadT *>(st->native.get());
     }
@@ -67,14 +67,14 @@ Value makeDigestValue(keel::crypto::Digest d, keel::Allocator *mr)
 {
     auto st = keel::make_arc_in<ObjectState>(mr);
     st->native = keel::make_arc_in<DigestPayload>(mr, d);
-    return Value::object(kDigestClass, keel::move(st), true, mr);
+    return numkit::objects::create(kDigestClass, keel::move(st), true, mr);
 }
 
 Value makeHmacValue(keel::crypto::Hmac h, keel::Allocator *mr)
 {
     auto st = keel::make_arc_in<ObjectState>(mr);
     st->native = keel::make_arc_in<HmacPayload>(mr, keel::move(h));
-    return Value::object(kHmacClass, keel::move(st), true, mr);
+    return numkit::objects::create(kHmacClass, keel::move(st), true, mr);
 }
 
 keel::Allocator *ctxAlloc(CallContext &ctx) noexcept
@@ -101,7 +101,7 @@ void registerDigestClass(PluginContext &ctx)
     };
 
     cls.dispText = [](const Value &obj) -> keel::String {
-        if (const auto *st = obj.objectStateConst(); st && st->native
+        if (const auto *st = numkit::objects::stateConst(obj); st && st->native
             && st->native->concreteClassName() == kDigestClass) {
             const auto *p = static_cast<const DigestPayload *>(st->native.get());
             return keel::format("  {} streaming digest ({} bytes)\n",
@@ -210,7 +210,7 @@ void registerHmacClass(PluginContext &ctx)
     };
 
     cls.dispText = [](const Value &obj) -> keel::String {
-        if (const auto *st = obj.objectStateConst(); st && st->native
+        if (const auto *st = numkit::objects::stateConst(obj); st && st->native
             && st->native->concreteClassName() == kHmacClass) {
             const auto *p = static_cast<const HmacPayload *>(st->native.get());
             return keel::format("  HMAC-{} streaming state ({} bytes)\n",
