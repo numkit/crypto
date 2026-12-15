@@ -4,6 +4,7 @@
 #include <keel/core.h>
 #include <keel/crypto.h>
 #include <keel/format.h>
+#include <keel/math.h>
 #include <keel/memory.h>
 #include <keel/ref.h>
 #include <keel/string.h>
