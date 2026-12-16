@@ -14,8 +14,8 @@ namespace numkit::crypto::detail {
 
 namespace {
 
-inline constexpr const char *kDigestClass = "crypto.Digest";
-inline constexpr const char *kHmacClass = "crypto.Hmac";
+inline constexpr keel::StringRef kDigestClass = "crypto.Digest";
+inline constexpr keel::StringRef kHmacClass = "crypto.Hmac";
 
 struct DigestPayload final : NativePayload {
     keel::crypto::Digest digest;
@@ -44,25 +44,25 @@ struct HmacPayload final : NativePayload {
 };
 
 template <class PayloadT>
-PayloadT &requireNative(Value &self, const char *clsName, const char *method)
+PayloadT &requireNative(Value &self, keel::StringRef clsName, keel::StringRef method)
 {
     if (auto *st = numkit::objects::stateMut(self); st && st->native
         && st->native->concreteClassName() == clsName) {
         return *static_cast<PayloadT *>(st->native.get());
     }
     const auto msg = keel::format("{}: invalid {} handle", method, clsName);
-    throw Error(msg.c_str(), 0, 0, method, "", "nk:crypto:invalidHandle");
+    throw Error(msg.as_ref(), 0, 0, method, "", "nk:crypto:invalidHandle");
 }
 
 template <class PayloadT>
-const PayloadT &requireNativeConst(const Value &self, const char *clsName, const char *method)
+const PayloadT &requireNativeConst(const Value &self, keel::StringRef clsName, keel::StringRef method)
 {
     if (const auto *st = numkit::objects::stateConst(self); st && st->native
         && st->native->concreteClassName() == clsName) {
         return *static_cast<const PayloadT *>(st->native.get());
     }
     const auto msg = keel::format("{}: invalid {} handle", method, clsName);
-    throw Error(msg.c_str(), 0, 0, method, "", "nk:crypto:invalidHandle");
+    throw Error(msg.as_ref(), 0, 0, method, "", "nk:crypto:invalidHandle");
 }
 
 Value makeDigestValue(keel::crypto::Digest d, keel::Allocator *mr)
@@ -112,7 +112,7 @@ void registerDigestClass(PluginContext &ctx)
         return keel::String::from("  crypto.Digest\n");
     };
 
-    auto put = [alloc](BuiltinClass &c, const char *name, ObjectMethod fn) {
+    auto put = [alloc](BuiltinClass &c, keel::StringRef name, ObjectMethod fn) {
         c.methods.put(keel::String::from(name, alloc), keel::move(fn));
     };
 
@@ -222,7 +222,7 @@ void registerHmacClass(PluginContext &ctx)
         return keel::String::from("  crypto.Hmac\n");
     };
 
-    auto put = [alloc](BuiltinClass &c, const char *name, ObjectMethod fn) {
+    auto put = [alloc](BuiltinClass &c, keel::StringRef name, ObjectMethod fn) {
         c.methods.put(keel::String::from(name, alloc), keel::move(fn));
     };
 

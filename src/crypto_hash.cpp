@@ -14,7 +14,7 @@ namespace {
 
 template <class Hasher>
 Value runFixedDigest(const Value &data, const Value &formatVal,
-                     const char *caller, keel::Allocator *mr)
+                     keel::StringRef caller, keel::Allocator *mr)
 {
     const detail::DigestFormat fmt = detail::parseFormat(formatVal, detail::DigestFormat::Hex, caller);
     keel::ArenaTemp scratch = keel::get_scratch(detail::effAlloc(mr));

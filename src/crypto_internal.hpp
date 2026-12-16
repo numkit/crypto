@@ -25,7 +25,7 @@ inline keel::Allocator *effAlloc(keel::Allocator *mr) noexcept
     return mr ? mr : keel::default_allocator();
 }
 
-inline void extractBytes(const Value &val, const char *caller, const char *argName,
+inline void extractBytes(const Value &val, keel::StringRef caller, keel::StringRef argName,
                          keel::Array<keel::u8> &out)
 {
     const ValueType vt = val.type();
@@ -62,7 +62,7 @@ inline void extractBytes(const Value &val, const char *caller, const char *argNa
             if (!keel::is_finite(x) || x < 0.0 || x > 255.0 || keel::floor(x) != x) {
                 const auto msg = keel::format(
                     "{}: numeric elements of '{}' must be integers in [0, 255]", caller, argName);
-                throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:byteRange");
+                throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:byteRange");
             }
             out.push_back(keel::as<keel::u8>(x));
         }
@@ -71,16 +71,16 @@ inline void extractBytes(const Value &val, const char *caller, const char *argNa
     const auto msg = keel::format(
         "{}: '{}' must be uint8, int8, char/string, or integer byte vector in [0, 255]",
         caller, argName);
-    throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:invalidBytes");
+    throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:invalidBytes");
 }
 
-inline DigestFormat parseFormat(const Value &formatVal, DigestFormat defaultFmt, const char *caller)
+inline DigestFormat parseFormat(const Value &formatVal, DigestFormat defaultFmt, keel::StringRef caller)
 {
     if (formatVal.isUnset() || formatVal.isEmpty())
         return defaultFmt;
     if (!formatVal.isText()) {
         const auto msg = keel::format("{}: format must be 'hex' or 'uint8'", caller);
-        throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:invalidFormat");
+        throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:invalidFormat");
     }
     const keel::String s = formatVal.toString();
     if (s.equals_ignore_ascii_case("hex"))
@@ -90,23 +90,23 @@ inline DigestFormat parseFormat(const Value &formatVal, DigestFormat defaultFmt,
         return DigestFormat::Uint8;
     const auto msg = keel::format(
         "{}: unsupported output format '{}' (expected 'hex' or 'uint8')", caller, s);
-    throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:invalidFormat");
+    throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:invalidFormat");
 }
 
-inline keel::crypto::DigestAlgorithm parseAlgorithm(const Value &algVal, const char *caller)
+inline keel::crypto::DigestAlgorithm parseAlgorithm(const Value &algVal, keel::StringRef caller)
 {
     if (algVal.isUnset() || algVal.isEmpty())
         return keel::crypto::DigestAlgorithm::Sha256;
     if (!algVal.isText()) {
         const auto msg = keel::format("{}: algorithm must be a text name", caller);
-        throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:invalidAlgorithmType");
+        throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:invalidAlgorithmType");
     }
     const keel::String s = algVal.toString();
     const auto parsed = keel::crypto::parse_digest_algorithm(s.as_ref());
     if (!parsed.is_ok()) {
         const auto msg = keel::format(
             "{}: unsupported digest algorithm '{}'", caller, s);
-        throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:unsupportedAlgorithm");
+        throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:unsupportedAlgorithm");
     }
     return *parsed;
 }
@@ -125,18 +125,18 @@ inline Value formatBytesOut(keel::ByteRef bytes, DigestFormat fmt, keel::Allocat
 }
 
 inline keel::usize parsePositiveLength(const Value &v, keel::usize defaultVal,
-                                       keel::usize maxVal, const char *caller)
+                                       keel::usize maxVal, keel::StringRef caller)
 {
     if (v.isUnset() || v.isEmpty())
         return defaultVal;
     if (!v.isNumeric() || v.isComplex() || v.numel() != 1u) {
         const auto msg = keel::format("{}: output length must be a positive integer scalar", caller);
-        throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:invalidLength");
+        throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:invalidLength");
     }
     const keel::f64 x = v.toScalar();
     if (!keel::is_finite(x) || x < 1.0 || keel::floor(x) != x || x > keel::as<keel::f64>(maxVal)) {
         const auto msg = keel::format("{}: output length out of valid range [1, {}]", caller, maxVal);
-        throw Error(msg.c_str(), 0, 0, caller, "", "nk:crypto:invalidLength");
+        throw Error(msg.as_ref(), 0, 0, caller, "", "nk:crypto:invalidLength");
     }
     return keel::as<keel::usize>(x);
 }
